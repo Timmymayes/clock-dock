@@ -1,0 +1,114 @@
+#+TITLE: clock-dock
+#+OPTIONS: toc:nil num:nil
+
+#+ATTR_ORG: :width 700
+[[file:screenshot.png]]
+
+A thin clock dock at the top of your Emacs editing area. A big clock sits on the left. On the right, two stacked lines show the Org task you are clocked into and your running =org-timer= countdown.
+
+* Features
+
+- Big live clock, with a configurable format and size.
+- *Clocked In* line showing the task title and time spent as =HH:MM=.
+- When the task has an =Effort= property, it reads =(00:20 / 01:00)=.
+- The line turns *yellow* at 80% of the Effort and *red* once you are over (both the fraction and the colors are customizable).
+- *Timer* line showing the =org-timer= countdown, with an optional label.
+- An optional thin colored separator line instead of a full mode line, and no scroll bars in the dock.
+- Attaches to the main editing area, so side windows such as Treemacs keep the full height of their column.
+- Sized in pixels from its own content, and refit whenever the window layout changes, so the clock never clips and no empty space is left under the text.
+- If opening fails, any half-built windows are removed and the error is shown in the echo area.
+- Binds no keys. You choose the bindings.
+
+* Requirements
+
+- Emacs 29.1 or later. Developed and tested on Emacs 30.2 on Windows.
+- Org 9.5 or later (=org-clock=, =org-timer= and =org-duration=, all part of Org).
+
+* Installation
+
+** From a local clone
+
+#+begin_src sh
+git clone https://github.com/Timmymayes/clock-dock ~/src/clock-dock
+#+end_src
+
+#+begin_src emacs-lisp
+(add-to-list 'load-path "~/src/clock-dock")
+(require 'clock-dock)
+#+end_src
+
+** With use-package and package-vc
+
+#+begin_src emacs-lisp
+(use-package clock-dock
+  :vc (:url "https://github.com/Timmymayes/clock-dock" :rev :newest)
+  :commands (clock-dock-toggle clock-dock-set-timer)
+  :bind (("C-c C" . clock-dock-toggle)
+         ("C-c T" . clock-dock-set-timer)))
+#+end_src
+
+The two keys above are only examples. Pick any you like.
+
+* Usage
+
+| Command                  | What it does                                          |
+|--------------------------+-------------------------------------------------------|
+| =clock-dock-toggle=      | Open the dock, or close it if it is showing           |
+| =clock-dock-open=        | Open (or rebuild) the dock                            |
+| =clock-dock-close=       | Close the dock                                        |
+| =clock-dock-set-timer=   | Ask for a label, then start an =org-timer= countdown  |
+
+** Suggested bindings
+
+The package binds no keys. These are examples:
+
+#+begin_src emacs-lisp
+(global-set-key (kbd "C-c C") #'clock-dock-toggle)
+(global-set-key (kbd "C-c T") #'clock-dock-set-timer)
+#+end_src
+
+=clock-dock-set-timer= takes the place of =org-timer-set-timer=. It asks for a label first, then starts the same countdown, so bind it where you would bind that command. The other =org-timer= commands (=org-timer-start=, =org-timer-stop=, =org-timer-pause-or-continue=) work as usual and need no changes.
+
+** Clocking in
+
+Clock in with =org-clock-in= as usual and the Clocked In line fills itself. Add an =Effort= property to the heading to get the =spent / effort= display and the color warnings.
+
+* Customization
+
+Run =M-x customize-group RET clock-dock=, or set these in your config. The dock reads most of them when it opens, so toggle it off and on to apply a change.
+
+| Variable                       | Default      | Meaning                                              |
+|--------------------------------+--------------+------------------------------------------------------|
+| =clock-dock-clock-height=      | =3.0=        | Face height of the big clock                         |
+| =clock-dock-info-height=       | =1.3=        | Face height of the two info lines                    |
+| =clock-dock-label-gap=         | =2=          | Gap, in characters, between labels and values        |
+| =clock-dock-strip-padding=     | =6=          | Extra pixels below the text                          |
+| =clock-dock-clock-padding=     | =20=         | Extra pixels added to the clock window width         |
+| =clock-dock-time-format=       | ="%H:%M:%S"= | Clock format, see =format-time-string=               |
+| =clock-dock-separator=         | =t=          | Draw a thin separator line under the dock            |
+| =clock-dock-separator-height=  | =10=         | Separator row height, in 1/10 point (absolute)       |
+| =clock-dock-hide-scroll-bars=  | =t=          | Hide the scroll bars in the dock windows             |
+| =clock-dock-line-color=        | ="#88C0D0"=  | Color of the separator line                          |
+| =clock-dock-effort-warn=       | =0.8=        | Fraction of Effort where the line turns yellow       |
+| =clock-dock-warn-color=        | ="#EBCB8B"=  | Yellow warning color                                 |
+| =clock-dock-over-color=        | ="#BF616A"=  | Red over-Effort color                                |
+
+* Known limitations
+
+- The dock is a pair of ordinary windows. It resists =delete-other-windows= and is skipped by =other-window=, but a few window-management packages may still move it.
+- The timer line reads =org-timer= countdowns. A plain count-up started with =org-timer-start= shows as "No timer running".
+- The label for the countdown is kept by =clock-dock-set-timer=, so timers started with =org-timer-set-timer= directly show a generic "Running" label.
+- The separator is the dock's mode line, shrunk to a tiny absolute height. If it looks thick in your setup, lower =clock-dock-separator-height=, or set =clock-dock-separator= to nil to turn it off.
+- The dock attaches to the main editing area using =window-main-window=. If you use a window-management package that rearranges the frame, report layouts that misbehave in an issue.
+
+* Contributing
+
+Issues and pull requests are welcome. Please include your Emacs and Org versions.
+
+* AI disclosure
+
+This package was written with the help of Claude, an AI assistant from Anthropic. The author directed the design, tested it in daily use, and reviews every change. If you hit a bug, please open an issue.
+
+* License
+
+MIT. See the =LICENSE= file.
