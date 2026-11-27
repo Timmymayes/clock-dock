@@ -3,7 +3,7 @@
 ;; Copyright (C) 2026 Tyler
 
 ;; Author: Tyler <https://github.com/Timmymayes>
-;; Version: 0.3.3
+;; Version: 0.3.5
 ;; Package-Requires: ((emacs "29.1") (org "9.5"))
 ;; Keywords: calendar, convenience, outlines
 ;; URL: https://github.com/Timmymayes/clock-dock
@@ -267,14 +267,22 @@ The space is flattened to a thin colored line by the face remaps in
   (delq nil (list (get-buffer-window clock-dock--clock-buf)
                   (get-buffer-window clock-dock--info-buf))))
 
-(defun clock-dock--fit-width (win)
-  "Size the clock window WIN to its digits so the last digit never clips."
-  (let* ((px (* clock-dock-clock-height
-                (string-pixel-width "00:00:00")))
-         (cols (ceiling (/ (+ px clock-dock-clock-padding)
+(defun clock-dock--clock-pixels ()
+  "Pixel width of the big clock string, measured with its own face."
+  (string-pixel-width
+   (propertize (format-time-string clock-dock-time-format
+                                   (encode-time 8 8 8 8 8 2008))
+               'face `(:height ,clock-dock-clock-height :weight bold))))
+
+(defun clock-dock--fit-width (win &optional exact)
+  "Make the clock window WIN wide enough for its digits.
+Normally this only grows the window, so you can drag the divider to
+widen it.  With EXACT non-nil, also shrink it to the exact width."
+  (let* ((cols (ceiling (/ (+ (clock-dock--clock-pixels)
+                              clock-dock-clock-padding)
                            (frame-char-width))))
          (delta (- cols (window-total-width win))))
-    (unless (zerop delta)
+    (when (if exact (not (zerop delta)) (> delta 0))
       (window-resize win delta t nil nil))))
 
 (defun clock-dock--fit-height (win)
@@ -286,8 +294,10 @@ The space is flattened to a thin colored line by the face remaps in
 
 (defun clock-dock--fit (&optional _frame)
   "Refit the dock's width and height.
-Called when the dock opens and whenever window sizes change, so the
-clock never clips and no empty space is left under the text."
+Called when the dock opens and whenever window sizes change.  The
+clock window is kept at least as wide as its digits, so they never
+clip, and the height is kept equal to the content, so no empty space
+is left under the text."
   (unless clock-dock--fitting
     (let ((clock-dock--fitting t)
           (win (get-buffer-window clock-dock--clock-buf)))
@@ -324,6 +334,8 @@ clock never clips and no empty space is left under the text."
       (set-window-fringes win 0 0)
       (when clock-dock-hide-scroll-bars
         (set-window-scroll-bars win 0 nil 0 nil)))
+    ;; The split is 50/50, so set the clock's exact width once here.
+    (ignore-errors (clock-dock--fit-width top-win t))
     (clock-dock--fit)
     (add-hook 'window-size-change-functions #'clock-dock--fit)
     (clock-dock--render)

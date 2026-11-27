@@ -15,7 +15,7 @@ A thin clock dock at the top of your Emacs editing area. A big clock sits on the
 - *Timer* line showing the =org-timer= countdown, with an optional label.
 - An optional thin colored separator line instead of a full mode line, and no scroll bars in the dock.
 - Attaches to the main editing area, so side windows such as Treemacs keep the full height of their column.
-- Sized in pixels from its own content, and refit whenever the window layout changes, so the clock never clips and no empty space is left under the text.
+- Sized in pixels from its own content, and refit whenever the window layout changes, so the clock never clips and no empty space is left under the text. The clock window is only ever grown to fit, so you can drag the divider between the clock and the info text to give it more room.
 - If opening fails, any half-built windows are removed and the error is shown in the echo area.
 - Binds no keys. You choose the bindings.
 
@@ -95,6 +95,7 @@ Run =M-x customize-group RET clock-dock=, or set these in your config. The dock 
 
 * Known limitations
 
+- The dock's height is kept equal to its content, so dragging its bottom edge does not stick. Change =clock-dock-strip-padding= or the face heights instead.
 - The dock is a pair of ordinary windows. It resists =delete-other-windows= and is skipped by =other-window=, but a few window-management packages may still move it.
 - The timer line reads =org-timer= countdowns. A plain count-up started with =org-timer-start= shows as "No timer running".
 - The label for the countdown is kept by =clock-dock-set-timer=, so timers started with =org-timer-set-timer= directly show a generic "Running" label.
